@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1DB | One Dollar Book — доступ до великих ідей</title>
+  <meta name="description" content="One Dollar Book — бібліотека культових книг у власному українському перекладі. Зручний доступ до великих ідей через сайт і Telegram-канал." />
+  <meta name="theme-color" content="#f8f9fa" />
+  <meta property="og:title" content="1DB | One Dollar Book" />
+  <meta property="og:description" content="One Dollar Book — доступ до великих ідей." />
+  <meta property="og:url" content="https://1db.com.ua/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://1db.com.ua/assets/img/1db-logo.png" />
+  <link rel="icon" href="assets/img/1db-logo.png" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="canonical" href="https://1db.com.ua/" />
+</head>
+<body>
+  <main class="home-shell">
+    <section class="hero" aria-labelledby="site-title">
+      <a class="logo-link" href="index.html" aria-label="1DB головна сторінка">
+        <img class="hero-logo" src="assets/img/1db-logo.png" alt="1DB One Dollar Book" />
+      </a>
+
+      <h1 id="site-title">1DB</h1>
+      <p class="brand-name">One Dollar Book</p>
+
+      <form class="search-box" role="search" onsubmit="return false;">
+        <label class="sr-only" for="book-search">Пошук книги</label>
+        <input id="book-search" type="search" placeholder="Пошук книги, автора або теми" autocomplete="off" />
+        <button type="button" id="clear-search">Очистити</button>
+      </form>
+
+      <p class="tagline">One Dollar Book — доступ до великих ідей.</p>
+    </section>
+
+    <section class="latest" aria-labelledby="latest-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="latest-title">Останні опубліковані книги</h2>
+          <p>Лаконічний каталог власних українських перекладів.</p>
+        </div>
+      </div>
+
+      <div class="book-list" id="book-list">
+        <article class="book-card" data-title="афоризми життєвої мудрості артур шопенгауер філософія етика щастя мудрість epub український переклад">
+          <a class="book-card-link" href="books/aforyzmy-zhytteiskoi-mudrosti.html">
+            <div class="book-thumb">
+              <img src="assets/img/aforyzmy-cover.png" alt="Обкладинка книги Афоризми життєвої мудрості" />
+            </div>
+            <div class="book-info">
+              <h3>📚 Афоризми життєвої мудрості</h3>
+              <p>✍️ Автор: Артур Шопенгауер</p>
+              <span>Філософія · Український переклад · EPUB</span>
+            </div>
+            <div class="book-badge">Відкрити</div>
+          </a>
+        </article>
+      </div>
+
+      <p class="empty-state" id="empty-state" hidden>За цим запитом поки нічого не знайдено.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 1DB · One Dollar Book</p>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
