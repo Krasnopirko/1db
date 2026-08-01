@@ -1,44 +1,139 @@
-const searchInput = document.querySelector('#book-search');
-const clearButton = document.querySelector('#clear-search');
-const bookCards = Array.from(document.querySelectorAll('.book-card'));
-const emptyState = document.querySelector('#empty-state');
+const quoteToggle = document.querySelector('#quote-toggle');
+const quoteSource = document.querySelector('#quote-source');
+const currentYear = document.querySelector('#current-year');
+const aboutModal = document.querySelector('#about-modal');
+const aboutDialog = aboutModal?.querySelector('.about-modal');
+const openAboutButtons = document.querySelectorAll('[data-open-about]');
+const closeAboutButtons = document.querySelectorAll('[data-close-about]');
+const copyCardButton = document.querySelector('#copy-card');
+const cardNumber = document.querySelector('#bank-card-number');
+const copyStatus = document.querySelector('#copy-status');
+let lastFocusedElement = null;
 
-function normalizeText(value) {
-  return value
-    .toLowerCase()
-    .replace(/ґ/g, 'г')
-    .replace(/є/g, 'е')
-    .replace(/і/g, 'и')
-    .replace(/ї/g, 'и')
-    .trim();
+if (currentYear) {
+  currentYear.textContent = String(new Date().getFullYear());
 }
 
-function filterBooks() {
-  if (!searchInput) return;
-
-  const query = normalizeText(searchInput.value);
-  let visibleCount = 0;
-
-  bookCards.forEach((card) => {
-    const haystack = normalizeText(card.dataset.title || card.textContent);
-    const isVisible = !query || haystack.includes(query);
-    card.hidden = !isVisible;
-    if (isVisible) visibleCount += 1;
+if (quoteToggle && quoteSource) {
+  quoteToggle.addEventListener('click', () => {
+    const isOpen = quoteToggle.getAttribute('aria-expanded') === 'true';
+    quoteToggle.setAttribute('aria-expanded', String(!isOpen));
+    quoteSource.setAttribute('aria-hidden', String(isOpen));
+    quoteSource.classList.toggle('is-visible', !isOpen);
   });
+}
 
-  if (emptyState) {
-    emptyState.hidden = visibleCount !== 0;
+function openAboutModal() {
+  if (!aboutModal) return;
+  lastFocusedElement = document.activeElement;
+  aboutModal.hidden = false;
+  document.body.classList.add('modal-open');
+  requestAnimationFrame(() => aboutModal.classList.add('is-visible'));
+  aboutDialog?.focus();
+}
+
+function closeAboutModal() {
+  if (!aboutModal) return;
+  aboutModal.classList.remove('is-visible');
+  document.body.classList.remove('modal-open');
+  window.setTimeout(() => {
+    aboutModal.hidden = true;
+    if (lastFocusedElement instanceof HTMLElement) lastFocusedElement.focus();
+  }, 180);
+}
+
+openAboutButtons.forEach((button) => button.addEventListener('click', openAboutModal));
+closeAboutButtons.forEach((button) => button.addEventListener('click', closeAboutModal));
+
+aboutModal?.addEventListener('click', (event) => {
+  if (event.target === aboutModal) closeAboutModal();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && aboutModal && !aboutModal.hidden) closeAboutModal();
+});
+
+copyCardButton?.addEventListener('click', async () => {
+  const value = cardNumber?.textContent?.replace(/\s+/g, '') || '4874100031125068';
+  try {
+    await navigator.clipboard.writeText(value);
+    copyStatus.textContent = 'Номер картки скопійовано';
+    copyCardButton.textContent = 'Скопійовано';
+  } catch {
+    copyStatus.textContent = 'Скопіюйте номер картки вручну';
   }
+
+  window.setTimeout(() => {
+    copyStatus.textContent = '';
+    copyCardButton.textContent = 'Копіювати';
+  }, 2200);
+});
+
+
+const bookDownloadTrigger = document.querySelector('#book-download-trigger');
+const supportDownloadModal = document.querySelector('#support-download-modal');
+const supportDownloadDialog = supportDownloadModal?.querySelector('.support-download-dialog');
+const supportDownloadYes = document.querySelector('#support-download-yes');
+const supportDownloadNo = document.querySelector('#support-download-no');
+const supportDownloadCloseButtons = document.querySelectorAll('[data-support-close]');
+const supportDonateUrl = 'https://send.monobank.ua/jar/76bqXFxMmb';
+let supportDownloadLastFocus = null;
+
+function startBookDownload() {
+  if (!bookDownloadTrigger) return;
+
+  const downloadLink = document.createElement('a');
+  downloadLink.href = bookDownloadTrigger.href;
+  downloadLink.download = bookDownloadTrigger.getAttribute('download') || '';
+  downloadLink.style.display = 'none';
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
 }
 
-if (searchInput) {
-  searchInput.addEventListener('input', filterBooks);
+function openSupportDownloadModal(event) {
+  if (!supportDownloadModal) return;
+  event?.preventDefault();
+  supportDownloadLastFocus = document.activeElement;
+  supportDownloadModal.hidden = false;
+  document.body.classList.add('download-modal-open');
+  requestAnimationFrame(() => supportDownloadModal.classList.add('is-visible'));
+  supportDownloadDialog?.focus();
 }
 
-if (clearButton) {
-  clearButton.addEventListener('click', () => {
-    searchInput.value = '';
-    filterBooks();
-    searchInput.focus();
-  });
+function closeSupportDownloadModal() {
+  if (!supportDownloadModal) return;
+  supportDownloadModal.classList.remove('is-visible');
+  document.body.classList.remove('download-modal-open');
+  window.setTimeout(() => {
+    supportDownloadModal.hidden = true;
+    if (supportDownloadLastFocus instanceof HTMLElement) supportDownloadLastFocus.focus();
+  }, 180);
 }
+
+bookDownloadTrigger?.addEventListener('click', openSupportDownloadModal);
+
+supportDownloadYes?.addEventListener('click', () => {
+  window.open(supportDonateUrl, '_blank', 'noopener,noreferrer');
+  startBookDownload();
+  closeSupportDownloadModal();
+});
+
+supportDownloadNo?.addEventListener('click', () => {
+  startBookDownload();
+  closeSupportDownloadModal();
+});
+
+supportDownloadCloseButtons.forEach((button) => {
+  button.addEventListener('click', closeSupportDownloadModal);
+});
+
+supportDownloadModal?.addEventListener('click', (event) => {
+  if (event.target === supportDownloadModal) closeSupportDownloadModal();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && supportDownloadModal && !supportDownloadModal.hidden) {
+    closeSupportDownloadModal();
+  }
+});
