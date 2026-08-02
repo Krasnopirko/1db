@@ -2509,3 +2509,23 @@ button { font: inherit; }
   font-weight: 800;
   letter-spacing: 0.12em;
 }
+
+/* =========================================================
+   Desktop catalog alignment — four equal cards per row
+   ========================================================= */
+@media (min-width: 901px) {
+  .home-page .catalog-grid,
+  .home-page .catalog-grid:not(:empty) {
+    width: min(1440px, 100%);
+    margin-inline: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(22px, 2.4vw, 38px);
+    row-gap: clamp(30px, 3vw, 46px);
+    justify-content: stretch;
+  }
+
+  .home-page .book-icon-card {
+    width: 100%;
+    max-width: none;
+  }
+}
