@@ -140,3 +140,30 @@ document.addEventListener('keydown', (event) => {
     closeSupportDownloadModal();
   }
 });
+
+
+// Load the exact public YouTube title for related-material cards when available.
+async function hydrateYoutubeTitles() {
+  const cards = document.querySelectorAll('[data-youtube-id]');
+  await Promise.all(Array.from(cards, async (card) => {
+    const videoId = card.getAttribute('data-youtube-id');
+    const titleNode = card.querySelector('[data-youtube-title]');
+    if (!videoId || !titleNode) return;
+
+    const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+    const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(videoUrl)}&format=json`;
+    try {
+      const response = await fetch(endpoint, { mode: 'cors' });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (typeof data.title === 'string' && data.title.trim()) {
+        titleNode.textContent = data.title.trim();
+        card.setAttribute('aria-label', `Відкрити відео «${data.title.trim()}» на YouTube`);
+      }
+    } catch {
+      // The static Ukrainian fallback title remains visible if YouTube blocks the request.
+    }
+  }));
+}
+
+hydrateYoutubeTitles();
