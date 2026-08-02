@@ -70,7 +70,7 @@ copyCardButton?.addEventListener('click', async () => {
 });
 
 
-const bookDownloadTrigger = document.querySelector('#book-download-trigger');
+const bookDownloadTriggers = document.querySelectorAll('.book-download-button');
 const supportDownloadModal = document.querySelector('#support-download-modal');
 const supportDownloadDialog = supportDownloadModal?.querySelector('.support-download-dialog');
 const supportDownloadYes = document.querySelector('#support-download-yes');
@@ -78,13 +78,14 @@ const supportDownloadNo = document.querySelector('#support-download-no');
 const supportDownloadCloseButtons = document.querySelectorAll('[data-support-close]');
 const supportDonateUrl = 'https://send.monobank.ua/jar/76bqXFxMmb';
 let supportDownloadLastFocus = null;
+let pendingBookDownloadTrigger = null;
 
 function startBookDownload() {
-  if (!bookDownloadTrigger) return;
+  if (!pendingBookDownloadTrigger) return;
 
   const downloadLink = document.createElement('a');
-  downloadLink.href = bookDownloadTrigger.href;
-  downloadLink.download = bookDownloadTrigger.getAttribute('download') || '';
+  downloadLink.href = pendingBookDownloadTrigger.href;
+  downloadLink.download = pendingBookDownloadTrigger.getAttribute('download') || '';
   downloadLink.style.display = 'none';
   document.body.appendChild(downloadLink);
   downloadLink.click();
@@ -94,6 +95,7 @@ function startBookDownload() {
 function openSupportDownloadModal(event) {
   if (!supportDownloadModal) return;
   event?.preventDefault();
+  pendingBookDownloadTrigger = event?.currentTarget instanceof HTMLAnchorElement ? event.currentTarget : null;
   supportDownloadLastFocus = document.activeElement;
   supportDownloadModal.hidden = false;
   document.body.classList.add('download-modal-open');
@@ -108,10 +110,11 @@ function closeSupportDownloadModal() {
   window.setTimeout(() => {
     supportDownloadModal.hidden = true;
     if (supportDownloadLastFocus instanceof HTMLElement) supportDownloadLastFocus.focus();
+    pendingBookDownloadTrigger = null;
   }, 180);
 }
 
-bookDownloadTrigger?.addEventListener('click', openSupportDownloadModal);
+bookDownloadTriggers.forEach((button) => button.addEventListener('click', openSupportDownloadModal));
 
 supportDownloadYes?.addEventListener('click', () => {
   window.open(supportDonateUrl, '_blank', 'noopener,noreferrer');
